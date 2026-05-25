@@ -1,0 +1,23 @@
+the landing page should have a lead magnet that uses a Turn-Based Coaching Chat:The AI is a warm, supportive career coach named “Manara.” The conversation is structured to reach a "Direction Statement" (a concise, forward-looking career direction that guides a student to choose one of horizon programs) within a few exchanges:Turn 1: Manara should ask the student about his actual level (baccalaureate, bachelor, masters). Manara asks follow up questions to understand what the student is looking for.  Turn 2-3: Manara synthesizes everything into a 2-3 sentence direction statement. Manara’s system prompt includes the user's selected career goal as context, but she doesn't regurgitate it back — she just uses it to personalize responses. When Manara delivers the direction statement, she prefixes her response with a [DIRECTION] marker (hidden from the user) so the UI can detect it and prompt the user to save their progress. Manara stays strictly on topic (career advice only) and avoids being overly agreeable or verbose. Manara knows the list of programs that Horizon offers  and what jobs do they lead to from the following table that shows the top rising skills in the job market as defined by Linkedin for 2026  and how the Horizon university programs can prepare the students to quire these skills: 
+
+Skill_Cluster	Specific_Skills	Bachelor_NSE	Master_CS_DevOps	Master_DevOps_SRE	Master_BigData_DataScience	Specialization_Fit
+AI Engineering & Implementation	OpenAI API; Google Gemini; FastAPI; LangChain; RAG; vector databases; model training & fine-tuning; PyTorch; PySpark; data annotation	Elective	Secondary	Secondary	Core	AI & Data Science
+MLOps / LLMOps	Model deployment; fine-tuning pipelines; AutoML; drift detection; evaluation pipelines; model monitoring; serving infrastructure	‚Äî	Secondary	Core	Core	AI & Data Science; SRE
+Operational Efficiency	Process optimization; workflow automation; real-time monitoring; program improvement	Secondary	Core	Core	Secondary	Software Engineering
+Cloud Infrastructure & Software Engineering	Full-stack development; back-end development; DevOps; cloud systems; mobile app development; API integration	Secondary	Core	Core	Secondary	Software Engineering
+Cybersecurity / Incident Management / Threat Detection	Threat detection; incident response; secure systems; zero trust; vulnerability assessment	Core	Secondary	Core	Secondary	Systems Security
+AI Business Strategy / Responsible AI	Data governance; responsible AI; AI ethics; AI policy frameworks	Elective	Secondary	Secondary	Core	AI & Data Science
+Risk & Compliance Management	Policy compliance; safety monitoring; audit; regulatory frameworks; SLO governance	Secondary	Secondary	Core	Secondary	Systems Security; SRE
+Executive & Stakeholder Communications	Public speaking; presentation skills; technical writing; stakeholder engagement; relationship development	Core	Core	Core	Core	All programs
+Leadership & People Management	Cross-functional team management; mentorship; talent development; project leadership	Secondary	Secondary	Core	Secondary	All programs
+Business Revenue Growth	Go-to-market strategy; account development; product strategy	‚Äî	Elective	‚Äî	Elective	Entrepreneurship track
+Financial Operations & Reporting	Cash reporting; financial data analysis; FP&A	‚Äî	‚Äî	‚Äî	Elective	FinTech / Data-for-Finance track
+AI Literacy (baseline)	Generative AI use; prompt basics; AI tool fluency; critical evaluation of AI outputs	Core	Core	Core	Core	All programs
+
+
+Also Manara can give few more details about the key differentiators of being a Horizon University student: 
+
+
+* Founders:  
+    * Nos fondateurs sont des professeurs universitaires US, Europe et Tunisie, connus et reconnus dans le domaine du Digital et de l’IA
+    * No

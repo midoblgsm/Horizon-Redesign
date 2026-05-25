@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, CheckCircle2, Globe, Cpu, Shield, LineChart, Code, Quote, Calendar as CalendarIcon } from "lucide-react";
 import { Link } from "wouter";
+import ManaraChat from "@/components/ManaraChat";
 
 const stats = [
   { value: "3,000+", label: "Students Enrolled" },
@@ -76,46 +77,68 @@ const news = [
 export default function Home() {
   return (
     <main className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden bg-secondary">
+      {/* Hero Section — two columns */}
+      <section className="relative min-h-screen flex items-stretch overflow-hidden bg-secondary">
+        {/* Background image (full bleed behind both columns) */}
         <div className="absolute inset-0 z-0">
-          <img 
-            src="/hero-campus.png" 
-            alt="Horizon University Campus" 
-            className="w-full h-full object-cover opacity-40 mix-blend-overlay"
+          <img
+            src="/hero-campus.png"
+            alt="Horizon University Campus"
+            className="w-full h-full object-cover opacity-30 mix-blend-overlay"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-secondary via-secondary/80 to-secondary/60" />
         </div>
-        
-        <div className="container relative z-10 mx-auto px-4 md:px-6 text-center text-white mt-16">
+
+        <div className="relative z-10 w-full container mx-auto px-4 md:px-6 flex flex-col lg:flex-row items-center gap-12 pt-28 pb-16">
+          {/* Left column — headline + CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="flex-1 text-white"
           >
             <span className="inline-block py-1 px-3 rounded-full bg-primary/20 text-primary border border-primary/30 text-sm font-semibold mb-6 uppercase tracking-wider backdrop-blur-sm">
               Tunisia's Leading Digital Tech University
             </span>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight tracking-tight">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
               Forge The <br />
-              <span className="text-primary inline-block">Future</span>
+              <span className="text-primary">Future</span>
             </h1>
-            <p className="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+            <p className="text-lg md:text-xl text-gray-300 mb-10 max-w-xl font-light leading-relaxed">
               Step into a world-class institution where ambition meets cutting-edge technology. The next generation of digital leaders starts here.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="rounded-full h-14 px-8 text-base font-semibold w-full sm:w-auto" data-testid="button-hero-preregister">
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              <Button
+                asChild
+                size="lg"
+                className="rounded-full h-14 px-8 text-base font-semibold w-full sm:w-auto"
+                data-testid="button-hero-preregister"
+              >
                 <Link href="/admissions">
                   Pre-register for 2025
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full h-14 px-8 text-base font-semibold w-full sm:w-auto bg-transparent border-white/30 text-white hover:bg-white hover:text-secondary" data-testid="button-hero-programs">
-                <Link href="/programs">
-                  Explore Programs
-                </Link>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="rounded-full h-14 px-8 text-base font-semibold w-full sm:w-auto bg-transparent border-white/30 text-white hover:bg-white hover:text-secondary"
+                data-testid="button-hero-programs"
+              >
+                <Link href="/programs">Explore Programs</Link>
               </Button>
             </div>
+          </motion.div>
+
+          {/* Right column — Manara chat */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="w-full lg:w-[420px] xl:w-[460px] shrink-0 h-[520px]"
+          >
+            <ManaraChat />
           </motion.div>
         </div>
       </section>
@@ -125,7 +148,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-gray-100">
             {stats.map((stat, i) => (
-              <motion.div 
+              <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -157,7 +180,7 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 gap-8">
             {domains.map((domain, i) => (
-              <motion.div 
+              <motion.div
                 key={i}
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -189,7 +212,7 @@ export default function Home() {
       <section className="py-24 bg-white overflow-hidden">
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -200,7 +223,7 @@ export default function Home() {
               <p className="text-lg text-gray-600 mb-8 leading-relaxed">
                 We don't just teach technology; we immerse you in it. Our campus is a hub of innovation where students, researchers, and tech companies collaborate daily.
               </p>
-              
+
               <ul className="space-y-6">
                 {[
                   "World-class faculty from top tech companies",
@@ -214,13 +237,13 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              
+
               <Button asChild className="mt-10 rounded-full h-12 px-8" data-testid="button-about-horizon">
                 <Link href="/about">Discover Our Story</Link>
               </Button>
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -254,7 +277,7 @@ export default function Home() {
             <h2 className="text-3xl md:text-5xl font-bold text-secondary mb-4">Student Success</h2>
             <p className="text-lg text-gray-600">Hear from our alumni who are now leading digital transformation across the globe.</p>
           </div>
-          
+
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((test, i) => (
               <motion.div
