@@ -143,27 +143,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-white relative -mt-10 mx-4 md:mx-10 rounded-3xl shadow-xl z-20">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-gray-100">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="text-center px-4"
-              >
-                <div className="text-4xl md:text-5xl font-black text-secondary mb-2">{stat.value}</div>
-                <div className="text-sm md:text-base text-gray-500 font-medium">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Domains Section */}
       <section className="py-24 bg-gray-50">
         <div className="container mx-auto px-4 md:px-6">
