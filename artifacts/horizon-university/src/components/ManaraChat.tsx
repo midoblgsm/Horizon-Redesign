@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Loader2, Sparkles, BookOpen } from "lucide-react";
+import { Send, Loader2, Sparkles, BookOpen, Download, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Message {
@@ -10,21 +10,28 @@ interface Message {
 
 const DIRECTION_MARKER = "[DIRECTION]";
 
+type ChatPhase = "idle" | "chatting" | "lead-capture" | "submitted";
+
 export default function ManaraChat() {
+  const [phase, setPhase] = useState<ChatPhase>("idle");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [directionReached, setDirectionReached] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [directionText, setDirectionText] = useState("");
+
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [leadError, setLeadError] = useState("");
+
   const bottomRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, phase]);
 
   const startChat = async () => {
-    setStarted(true);
+    setPhase("chatting");
     await sendToManara([]);
   };
 
@@ -38,7 +45,6 @@ export default function ManaraChat() {
     }
 
     setIsStreaming(true);
-
     let assistantContent = "";
     setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
 
@@ -78,21 +84,23 @@ export default function ManaraChat() {
             }
             if (json.done) break;
           } catch {
-            // ignore parse errors on partial chunks
+            // ignore partial chunk parse errors
           }
         }
       }
 
       if (assistantContent.includes(DIRECTION_MARKER)) {
-        setDirectionReached(true);
+        const cleanText = assistantContent.replace(DIRECTION_MARKER, "").trim();
+        setDirectionText(cleanText);
         setMessages((prev) => {
           const updated = [...prev];
           updated[updated.length - 1] = {
             role: "assistant",
-            content: assistantContent.replace(DIRECTION_MARKER, "").trim(),
+            content: cleanText,
           };
           return updated;
         });
+        setTimeout(() => setPhase("lead-capture"), 900);
       }
     } catch {
       setMessages((prev) => {
@@ -110,7 +118,7 @@ export default function ManaraChat() {
 
   const handleSend = async () => {
     const trimmed = input.trim();
-    if (!trimmed || isStreaming) return;
+    if (!trimmed || isStreaming || phase !== "chatting") return;
     setInput("");
     await sendToManara(messages, trimmed);
   };
@@ -119,6 +127,26 @@ export default function ManaraChat() {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  };
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !phone) return;
+    setIsSubmitting(true);
+    setLeadError("");
+    try {
+      const res = await fetch("/api/manara/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, phone, direction: directionText }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setPhase("submitted");
+    } catch {
+      setLeadError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -133,7 +161,7 @@ export default function ManaraChat() {
       data-testid="manara-chat"
     >
       {/* Header */}
-      <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-white/5">
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-white/5 shrink-0">
         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0">
           <Sparkles size={16} className="text-secondary" />
         </div>
@@ -147,9 +175,11 @@ export default function ManaraChat() {
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 min-h-0 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10">
-        {!started ? (
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 min-h-0">
+
+        {/* Idle — start screen */}
+        {phase === "idle" && (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
             <div className="w-14 h-14 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center mb-4">
               <BookOpen size={24} className="text-primary" />
@@ -158,8 +188,7 @@ export default function ManaraChat() {
               Find your perfect program
             </h3>
             <p className="text-white/50 text-sm mb-6 max-w-xs leading-relaxed">
-              Chat with Manara, our AI career coach, and discover which Horizon
-              program is right for you — in just a few questions.
+              Chat with Manara and get a personalized LinkedIn Skills Report showing which Horizon program matches the top rising skills in your field.
             </p>
             <Button
               onClick={startChat}
@@ -169,7 +198,10 @@ export default function ManaraChat() {
               Start conversation
             </Button>
           </div>
-        ) : (
+        )}
+
+        {/* Chat messages */}
+        {(phase === "chatting" || phase === "lead-capture") && (
           <>
             <AnimatePresence initial={false}>
               {displayMessages.map((msg, i) => (
@@ -205,54 +237,113 @@ export default function ManaraChat() {
               ))}
             </AnimatePresence>
 
-            {directionReached && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="bg-primary/15 border border-primary/30 rounded-xl px-4 py-3 text-center"
-                data-testid="direction-cta"
-              >
-                <p className="text-primary font-semibold text-sm mb-2">
-                  Your direction is ready
-                </p>
-                <p className="text-white/60 text-xs mb-3">
-                  Save your personalized career direction and start your
-                  application.
-                </p>
-                <a
-                  href="/admissions"
-                  className="inline-block bg-primary text-secondary text-xs font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition-colors"
-                  data-testid="link-manara-apply"
+            {/* Lead capture card — slides in after direction */}
+            <AnimatePresence>
+              {phase === "lead-capture" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="bg-primary/15 border border-primary/40 rounded-xl px-4 py-4"
+                  data-testid="lead-capture-card"
                 >
-                  Apply now
-                </a>
-              </motion.div>
-            )}
+                  <div className="flex items-center gap-2 mb-1">
+                    <Download size={14} className="text-primary" />
+                    <p className="text-primary font-bold text-sm">Your personalized report is ready</p>
+                  </div>
+                  <p className="text-white/55 text-xs mb-4 leading-relaxed">
+                    Enter your details to receive the LinkedIn Top Rising Skills report with your Horizon program match.
+                  </p>
+                  <form onSubmit={handleLeadSubmit} className="space-y-2">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email address"
+                      className="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                      data-testid="input-lead-email"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Phone number"
+                      className="w-full bg-white/10 border border-white/15 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors"
+                      data-testid="input-lead-phone"
+                    />
+                    {leadError && (
+                      <p className="text-red-400 text-xs">{leadError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting || !email || !phone}
+                      className="w-full bg-primary text-secondary text-sm font-bold py-2.5 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                      data-testid="button-lead-submit"
+                    >
+                      {isSubmitting ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <>
+                          <Download size={14} />
+                          Download my report
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div ref={bottomRef} />
           </>
         )}
+
+        {/* Submitted confirmation */}
+        {phase === "submitted" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.35 }}
+            className="h-full flex flex-col items-center justify-center text-center px-4"
+          >
+            <div className="w-14 h-14 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center mb-4">
+              <CheckCircle2 size={26} className="text-green-400" />
+            </div>
+            <h3 className="text-white font-bold text-base mb-2">Report on its way</h3>
+            <p className="text-white/50 text-sm mb-6 max-w-xs leading-relaxed">
+              We've sent your personalized LinkedIn Skills Report to <span className="text-primary font-medium">{email}</span>. Our admissions team will also be in touch.
+            </p>
+            <a
+              href="/admissions"
+              className="inline-block bg-primary text-secondary text-sm font-bold px-5 py-2.5 rounded-full hover:bg-primary/90 transition-colors"
+              data-testid="link-submitted-apply"
+            >
+              Start your application
+            </a>
+          </motion.div>
+        )}
       </div>
 
-      {/* Input */}
-      {started && (
-        <div className="px-4 py-3 border-t border-white/10 bg-white/5">
+      {/* Input bar — only visible during active chat */}
+      {phase === "chatting" && (
+        <div className="px-4 py-3 border-t border-white/10 bg-white/5 shrink-0">
           <div className="flex items-end gap-2">
             <textarea
-              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Type your message…"
               rows={1}
-              disabled={isStreaming || directionReached}
+              disabled={isStreaming}
               className="flex-1 resize-none bg-white/10 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-40 leading-relaxed"
               style={{ maxHeight: "96px" }}
               data-testid="input-manara-message"
             />
             <button
               onClick={handleSend}
-              disabled={isStreaming || !input.trim() || directionReached}
+              disabled={isStreaming || !input.trim()}
               className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shrink-0 disabled:opacity-40 hover:bg-primary/90 transition-colors"
               data-testid="button-manara-send"
             >
