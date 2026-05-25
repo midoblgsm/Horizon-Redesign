@@ -14,25 +14,25 @@ const stats = [
 const domains = [
   {
     title: "AI & Data Science",
-    description: "Master machine learning, big data analytics, and neural networks.",
+    description: "Master Big Data, machine learning, and AI engineering. The only engineering school in Tunisia with a dedicated AI specialization, partnered with NVidia and Novation.",
     icon: Cpu,
     image: "/domain-ai.png"
   },
   {
-    title: "Cybersecurity",
-    description: "Protect digital infrastructure with advanced cryptographic techniques.",
+    title: "Cybersecurity & Systems Security",
+    description: "Protect digital infrastructure through threat detection, incident response, zero trust architecture, and advanced network defense.",
     icon: Shield,
     image: "/domain-cyber.png"
   },
   {
-    title: "Software Engineering",
-    description: "Build scalable applications and modern software architectures.",
+    title: "Software & DevOps Engineering",
+    description: "Build scalable software, master CI/CD pipelines, cloud infrastructure, and Site Reliability Engineering with real industry projects.",
     icon: Code,
     image: "/about-campus.png"
   },
   {
-    title: "Digital Marketing",
-    description: "Lead growth through data-driven digital strategies and campaigns.",
+    title: "Business & Management",
+    description: "Double-competency programs spanning Digital HR, Financial Engineering, Corporate Management, and International Commerce — taught 100% in English.",
     icon: LineChart,
     image: "/hero-campus.png"
   }
