@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "K3QY1bTRkMZ24lN8y2_t1"
+uri = "file://artifacts/horizon-university/public/hero-campus.png"
+type = "image"
+title = "cinematic modern campus university"
+
+[[generated]]
+id = "H2-DTB3ural-OLzcUz4YG"
+uri = "file://artifacts/horizon-university/public/about-campus.png"
+type = "image"
+title = "students collaborating research lab"
+
+[[generated]]
+id = "UF4S__UGy0R5gJ95CpUVB"
+uri = "file://artifacts/horizon-university/public/domain-cyber.png"
+type = "image"
+title = "cybersecurity glowing servers"
+
+[[generated]]
+id = "OCFAp-s1ZYYQwQJjyhSjF"
+uri = "file://artifacts/horizon-university/public/domain-ai.png"
+type = "image"
+title = "ai data science visualization"
